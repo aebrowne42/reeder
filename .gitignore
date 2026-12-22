@@ -1,0 +1,12 @@
+# Build output (contains local paths)
+bin/
+obj/
+dist/
+dist-standalone/
+TestResults/
+
+# Editor and tool settings
+.vs/
+.vscode/
+.claude/
+*.user
