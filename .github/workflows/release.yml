@@ -1,0 +1,29 @@
+# Builds the app and publishes it as a GitHub release when a version tag is pushed:
+#   git tag v1.0.0
+#   git push origin v1.0.0
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Test
+        run: dotnet test tests/Reeder.Tests
+      - name: Build
+        run: |
+          $version = $env:GITHUB_REF_NAME.TrimStart("v")
+          dotnet publish src/Reeder -c Release -r win-x64 --self-contained true -p:Version=$version -o out/x64
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Compress-Archive out/x64/* out/Reeder-win-x64.zip
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME (Get-Item out/*.zip) --verify-tag --generate-notes
